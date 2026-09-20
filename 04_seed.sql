@@ -1,4 +1,4 @@
-insert into public.roles (nombre) values
+insert into public.rol (nombre) values
     ('owner'),
     ('admin'),
     ('contador'),
@@ -16,13 +16,13 @@ insert into public.estatus_actividad (nombre) values
     ('completada'),
     ('cancelada');
 
-insert into public.estatus_usuarios (nombre) values
+insert into public.estatus_usuario (nombre) values
     ('activo'),
     ('inactivo');
 
 
 -- catálogo oficial SAT
-insert into public.regimenes_fiscales (nombre) values
+insert into public.regimen_fiscal (nombre) values
     ('Sueldos y Salarios e Ingresos Asimilados a Salarios'),
     ('Actividades Empresariales y Profesionales'),
     ('Régimen Simplificado de Confianza (RESICO) - Persona Física'),
@@ -52,7 +52,7 @@ insert into public.especialidad_contador (nombre) values
     ('Auditoría fiscal');
 
 
-insert into public.categorias (nombre) values
+insert into public.categoria_servicio (nombre) values
     ('Fiscal'),
     ('Laboral'),
     ('Contable'),
@@ -60,7 +60,7 @@ insert into public.categorias (nombre) values
     ('Facturación');
 
 
-insert into public.catalogo_actividades (nombre, activo) values
+insert into public.servicio (nombre, activo) values
     -- Fiscal
     ('Declaración anual persona física',        true),
     ('Declaración anual persona moral',         true),
@@ -93,12 +93,12 @@ insert into public.catalogo_actividades (nombre, activo) values
     ('Configuración de sello digital (CSD)',    true);
 
 
--- relaciona cada actividad con su categoría
-insert into public.lista_actividades (categoria_id, catalogo_actividad_id)
-select c.id, a.id
-from public.categorias c, public.catalogo_actividades a
+-- relaciona cada servicio con su categoría
+insert into public.servicio_categoria (categoria_servicio_id, servicio_id)
+select c.id, s.id
+from public.categoria_servicio c, public.servicio s
 where
-    (c.nombre = 'Fiscal' and a.nombre in (
+    (c.nombre = 'Fiscal' and s.nombre in (
         'Declaración anual persona física',
         'Declaración anual persona moral',
         'Declaración mensual IVA',
@@ -109,7 +109,7 @@ where
         'Cambio de régimen fiscal'
     ))
     or
-    (c.nombre = 'Laboral' and a.nombre in (
+    (c.nombre = 'Laboral' and s.nombre in (
         'Cálculo de nómina',
         'Alta de empleado IMSS',
         'Baja de empleado IMSS',
@@ -117,14 +117,14 @@ where
         'Liquidación de empleado'
     ))
     or
-    (c.nombre = 'Contable' and a.nombre in (
+    (c.nombre = 'Contable' and s.nombre in (
         'Contabilidad mensual',
         'Cierre contable anual',
         'Conciliación bancaria',
         'Estados financieros'
     ))
     or
-    (c.nombre = 'Constitución y trámites' and a.nombre in (
+    (c.nombre = 'Constitución y trámites' and s.nombre in (
         'Constitución de empresa (S.A. de C.V.)',
         'Alta en el SAT persona física',
         'Alta en el SAT persona moral',
@@ -132,14 +132,14 @@ where
         'Renovación de e.firma'
     ))
     or
-    (c.nombre = 'Facturación' and a.nombre in (
+    (c.nombre = 'Facturación' and s.nombre in (
         'Emisión de facturas CFDI',
         'Cancelación de facturas CFDI',
         'Configuración de sello digital (CSD)'
     ));
 
 
-insert into public.categoria_documentos (nombre) values
+insert into public.tipo_documento (nombre) values
     ('Identificación oficial (INE / Pasaporte)'),
     ('CURP'),
     ('RFC / Constancia de situación fiscal'),
@@ -155,8 +155,8 @@ insert into public.categoria_documentos (nombre) values
     ('Otro');
 
 
--- organizaciones de prueba
-insert into public.organizaciones (nombre) values
+-- despachos de prueba
+insert into public.despacho (nombre) values
     ('Despacho de Luis Ali'),
     ('Despacho de Chin Chin'),
     ('Despacho de Luia Alberto');

@@ -1,9 +1,9 @@
-create table roles (
+create table rol (
     id     uuid primary key default gen_random_uuid(),
     nombre varchar(255) not null
 );
 
-create table estatus_usuarios (
+create table estatus_usuario (
     id     uuid primary key default gen_random_uuid(),
     nombre varchar(255)
 );
@@ -18,7 +18,7 @@ create table estatus_actividad (
     nombre varchar(255)
 );
 
-create table regimenes_fiscales (
+create table regimen_fiscal (
     id     uuid    primary key default gen_random_uuid(),
     nombre varchar(255),
     activo boolean default true
@@ -30,67 +30,67 @@ create table especialidad_contador (
     activo boolean default true
 );
 
-create table categorias (
+create table categoria_servicio (
     id     uuid primary key default gen_random_uuid(),
     nombre varchar(255) not null
 );
 
-create table catalogo_actividades (
+create table servicio (
     id     uuid    primary key default gen_random_uuid(),
     nombre varchar(255) not null,
     activo boolean
 );
 
--- relacion muchos a muchos entre catalogo_actividades y categorias
-create table lista_actividades (
+-- relacion muchos a muchos entre servicio y categoria_servicio
+create table servicio_categoria (
     id                    uuid primary key default gen_random_uuid(),
-    categoria_id          uuid references categorias(id),
-    catalogo_actividad_id uuid references catalogo_actividades(id)
+    categoria_servicio_id uuid references categoria_servicio(id),
+    servicio_id           uuid references servicio(id)
 );
 
-create table categoria_documentos (
+create table tipo_documento (
     id     uuid    primary key default gen_random_uuid(),
     nombre varchar(255) not null,
     activo boolean default true
 );
 
-create table organizaciones (
+create table despacho (
     id     uuid primary key default gen_random_uuid(),
     nombre varchar(255) not null
 );
 
-create table usuarios (
+create table usuario (
     id                uuid primary key references auth.users(id),
     nombre            varchar(255) not null,
     apellido_paterno  varchar(255) not null,
     email             varchar(255) unique not null,
     rfc               varchar(25),
-    estatus_id        uuid references estatus_usuarios(id),
-    regimen_fiscal_id uuid references regimenes_fiscales(id),
-    rol_id            uuid references roles(id) not null,
-    contador_id       uuid references usuarios(id), -- contador asignado al cliente, null si no es cliente
-    organizacion_id   uuid references organizaciones(id),
+    estatus_id        uuid references estatus_usuario(id),
+    regimen_fiscal_id uuid references regimen_fiscal(id),
+    rol_id            uuid references rol(id) not null,
+    contador_id       uuid references usuario(id), -- contador asignado al cliente, null si no es cliente
+    despacho_id       uuid references despacho(id),
     fecha_creacion    timestamp not null default now()
 );
 
-create table cotizaciones (
+create table cotizacion (
     id                    uuid primary key default gen_random_uuid(),
-    organizacion_id       uuid references organizaciones(id) not null,
+    despacho_id           uuid references despacho(id) not null,
     titulo                varchar(255) not null,
     descripcion           text,
     precio                numeric(10,2),
-    cliente_id            uuid references usuarios(id) not null,
+    cliente_id            uuid references usuario(id) not null,
     estatus_id            uuid references estatus_cotizacion(id),
-    actividad_catalogo_id uuid references lista_actividades(id),
+    servicio_categoria_id uuid references servicio_categoria(id),
     fecha_creacion        timestamp not null default now()
 );
 
-create table actividades (
+create table actividad (
     id              uuid primary key default gen_random_uuid(),
-    organizacion_id uuid references organizaciones(id) not null,
-    cotizacion_id   uuid references cotizaciones(id) not null,
-    cliente_id      uuid references usuarios(id) not null,
-    contador_id     uuid references usuarios(id) not null,
+    despacho_id     uuid references despacho(id) not null,
+    cotizacion_id   uuid references cotizacion(id) not null,
+    cliente_id      uuid references usuario(id) not null,
+    contador_id     uuid references usuario(id) not null,
     titulo          varchar(255) not null,
     descripcion     text,
     precio          numeric(10,2),
@@ -98,23 +98,23 @@ create table actividades (
     fecha_creacion  timestamp not null default now()
 );
 
-create table carpetas (
+create table carpeta (
     id              uuid primary key default gen_random_uuid(),
-    organizacion_id uuid references organizaciones(id) not null,
-    cliente_id      uuid references usuarios(id) not null,
+    despacho_id     uuid references despacho(id) not null,
+    cliente_id      uuid references usuario(id) not null,
     nombre          varchar(255) not null default 'General',
     fecha_creacion  timestamp not null default now()
 );
 
-create table documentos (
-    id              uuid primary key default gen_random_uuid(),
-    organizacion_id uuid references organizaciones(id) not null,
-    cliente_id      uuid references usuarios(id) not null,
-    subido_por_id   uuid references usuarios(id) not null,
-    carpeta_id      uuid references carpetas(id),
-    actividad_id    uuid references actividades(id),
-    categoria_id    uuid references categoria_documentos(id),
-    nombre_archivo  varchar(255) not null,
-    ruta_archivo    text not null,
-    fecha_creacion  timestamp not null default now()
+create table documento (
+    id                uuid primary key default gen_random_uuid(),
+    despacho_id       uuid references despacho(id) not null,
+    cliente_id        uuid references usuario(id) not null,
+    subido_por_id     uuid references usuario(id) not null,
+    carpeta_id        uuid references carpeta(id),
+    actividad_id      uuid references actividad(id),
+    tipo_documento_id uuid references tipo_documento(id),
+    nombre_archivo    varchar(255) not null,
+    ruta_archivo      text not null,
+    fecha_creacion    timestamp not null default now()
 );
