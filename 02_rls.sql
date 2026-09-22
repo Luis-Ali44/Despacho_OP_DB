@@ -1,3 +1,4 @@
+-- Politicas y permisos de acceso por rol.
 -- las tablas de catálogo son de solo lectura para todos los usuarios autenticados
 alter table rol                   disable row level security;
 alter table estatus_usuario       disable row level security;
@@ -63,6 +64,12 @@ returns boolean as $$
     );
 $$ language sql stable security definer set search_path = public;
 
+-- evita recursión en la policy "cliente: ver a su contador asignado"
+create or replace function get_my_contador_id()
+returns uuid as $$
+    select contador_id from usuario where id = auth.uid();
+$$ language sql stable security definer set search_path = public;
+
 
 -- despacho
 create policy "owner: todas los despachos"
@@ -123,7 +130,7 @@ create policy "cliente: ver a su contador asignado"
 on usuario for select
 using (
     get_my_role() = 'cliente'
-    and id = (select contador_id from usuario where id = auth.uid())
+    and id = get_my_contador_id()
 );
 
 

@@ -1,3 +1,4 @@
+-- Definicion de tablas y relaciones base.
 create table rol (
     id     uuid primary key default gen_random_uuid(),
     nombre varchar(255) not null
@@ -63,6 +64,7 @@ create table usuario (
     id                uuid primary key references auth.users(id),
     nombre            varchar(255) not null,
     apellido_paterno  varchar(255) not null,
+    apellido_materno  varchar(255),
     email             varchar(255) unique not null,
     rfc               varchar(25),
     estatus_id        uuid references estatus_usuario(id),

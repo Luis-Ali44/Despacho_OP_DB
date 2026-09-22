@@ -1,3 +1,4 @@
+-- Catalogos y datos iniciales para instalaciones nuevas.
 insert into public.rol (nombre) values
     ('owner'),
     ('admin'),
@@ -158,5 +159,5 @@ insert into public.tipo_documento (nombre) values
 -- despachos de prueba
 insert into public.despacho (nombre) values
     ('Despacho de Luis Ali'),
-    ('Despacho de Chin Chin'),
+    ('Despacho de Juan Manuel'),
     ('Despacho de Luia Alberto');
